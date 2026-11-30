@@ -67,10 +67,10 @@ describe("mappingForBoard", () => {
     expect(mapping.valor).toContain("numeric_mm0g5ne5");
   });
 
-  it("Dra. Tatiana: data da cirurgia (reserva: fechamento) e valor da cirurgia", () => {
+  it("Dra. Tatiana: só a data da cirurgia e o valor da cirurgia", () => {
     const comCirurgia: ColumnMeta[] = [...columns, { id: "cirurgia-data", title: "Data da cirurgia", type: "date" }];
     const mapping = mappingForBoard("18406678106", COLUMN_PROFILES.ellora, comCirurgia);
-    expect(mapping.dataFechamento).toEqual(["cirurgia-data", "fechamento"]);
+    expect(mapping.dataFechamento).toEqual(["cirurgia-data"]);
     expect(mapping.valor).toEqual(["cirurgia-valor"]);
   });
 

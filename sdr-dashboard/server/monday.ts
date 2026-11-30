@@ -219,9 +219,9 @@ export function mergeMapping(base: ColumnMapping, detected: Partial<ColumnMappin
 export const BOARD_COLUMN_OVERRIDES: Record<string, Partial<Record<CampoMapeavel, string[]>>> = {
   // Dra. Tatiana Patruni: a venda conta no mês da cirurgia, como a gestora
   // confere no Monday (novembro de 2026: 8 cirurgias, R$ 98.200; pela data da
-  // consulta o painel via 7 e R$ 85.400). Sem data da cirurgia, vale a de
-  // fechamento.
-  "18406678106": { dataFechamento: ["Data da cirurgia", "Data de fechamento", "Data Fechamento"], valor: ["Valor da cirurgia"] },
+  // consulta o painel via 7 e R$ 85.400). Só a data da cirurgia: com a data
+  // de fechamento como reserva entrava uma 9ª venda, sem cirurgia marcada.
+  "18406678106": { dataFechamento: ["Data da cirurgia"], valor: ["Valor da cirurgia"] },
   // Dr. Jonas Lenzi: 1 fechamento e R$ 8.000 em agosto.
   "18406696056": { dataFechamento: ["Data da consulta"], valor: ["Valor do procedimento"] },
   // Dr. Mansur: 1 fechamento e R$ 28.000 em agosto.

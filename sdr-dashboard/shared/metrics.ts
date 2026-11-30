@@ -129,7 +129,7 @@ export const METRIC_DEFINITIONS: Record<string, { label: string; dateField: keyo
   negociosFechados: {
     label: "Negócios fechados",
     dateField: "dataFechamento",
-    rule: "Status 'Negócio fechado' com data de fechamento no período. Sem data de fechamento, usa a data de conversão.",
+    rule: "Status 'Negócio fechado' com data de fechamento (a coluna escolhida por board, ex.: data da cirurgia) no período. Sem essa data, a venda não entra no período.",
   },
   receitaTotal: {
     label: "Receita",
@@ -372,8 +372,11 @@ export function computeMetrics(
   // outubro a Dra. Tatiana teve 21 presenças no Monday e o painel mostrava 20.
   const compareceram = agendadosPorLead.filter(lead => compareceuIsPresente(lead.compareceu));
 
+  // Venda conta no mês da data de fechamento (a coluna escolhida por board).
+  // Sem essa data, não entra em mês nenhum: a reserva pela data de conversão
+  // fazia uma venda sem cirurgia marcada aparecer em novembro na Dra. Tatiana.
   const fechados = leads.filter(
-    l => l.statusLead === "Negócio fechado" && leadInRange(l, "dataFechamento", range, "dataConversao"),
+    l => l.statusLead === "Negócio fechado" && (range ? leadInRange(l, "dataFechamento", range) : true),
   );
 
   // Receita conta APENAS negócios fechados. A versão anterior somava o valor de

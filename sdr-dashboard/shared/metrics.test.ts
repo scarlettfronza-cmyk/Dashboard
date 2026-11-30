@@ -116,6 +116,17 @@ describe("computeMetrics", () => {
     expect(m.negociosFechados).toBe(2);
   });
 
+  it("venda sem data de fechamento não entra no período pela data de conversão", () => {
+    const novembro = { from: "2026-11-01", to: "2026-11-30" };
+    const comCirurgia = lead({ id: "a", statusLead: "Negócio fechado", dataFechamento: "30/11/2026", dataConversao: "02/11/2026", valor: 13900 });
+    const semCirurgia = lead({ id: "b", statusLead: "Negócio fechado", dataFechamento: "", dataConversao: "05/11/2026", valor: 12800 });
+    const m = computeMetrics([comCirurgia, semCirurgia], novembro);
+    expect(m.negociosFechados).toBe(1);
+    expect(m.receitaTotal).toBe(13900);
+    // sem período, toda venda fechada conta
+    expect(computeMetrics([comCirurgia, semCirurgia], null).negociosFechados).toBe(2);
+  });
+
   it("soma receita apenas de negócios fechados", () => {
     const m = computeMetrics(leads, agosto);
     expect(m.receitaTotal).toBe(35000);
