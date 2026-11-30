@@ -23,7 +23,7 @@ export default function GestaoVendas({ stats, leads, range }: GestaoVendasProps)
   }, [leads, range]);
 
   const fechados = useMemo(
-    () => filterLeadsByDate(leads, "dataFechamento", range, "dataConversao").filter((lead) => lead.statusLead === "Negócio fechado"),
+    () => filterLeadsByDate(leads, "dataFechamento", range).filter((lead) => lead.statusLead === "Negócio fechado"),
     [leads, range],
   );
   const receita = stats?.receitaTotal ?? fechados.reduce((s, l) => s + (l.valor || 0), 0);
