@@ -216,12 +216,14 @@ export function mergeMapping(base: ColumnMapping, detected: Partial<ColumnMappin
  * Origem: auditoria de agosto de 2026 da carteira da Luana, conferida contra
  * os totais oficiais da gestora (handoff técnico, seção 10.3).
  */
+/** Títulos da coluna "Data de fechamento", como aparecem nos boards. */
+const FECHAMENTO = ["Data de fechamento", "Data Fechamento"];
+
 export const BOARD_COLUMN_OVERRIDES: Record<string, Partial<Record<CampoMapeavel, string[]>>> = {
-  // Dra. Tatiana Patruni: a venda conta no mês da cirurgia, como a gestora
-  // confere no Monday (novembro de 2026: 8 cirurgias, R$ 98.200; pela data da
-  // consulta o painel via 7 e R$ 85.400). Só a data da cirurgia: com a data
-  // de fechamento como reserva entrava uma 9ª venda, sem cirurgia marcada.
-  "18406678106": { dataFechamento: ["Data da cirurgia"], valor: ["Valor da cirurgia"] },
+  // Dra. Tatiana Patruni: a venda conta no mês da Data de fechamento
+  // (definição da gestora, novembro de 2026). Nem a data da consulta nem a da
+  // cirurgia: as duas davam 7 ou 9 contra os 8 fechamentos do mês.
+  "18406678106": { dataFechamento: FECHAMENTO, valor: ["Valor da cirurgia"] },
   // Dr. Jonas Lenzi: 1 fechamento e R$ 8.000 em agosto.
   "18406696056": { dataFechamento: ["Data da consulta"], valor: ["Valor do procedimento"] },
   // Dr. Mansur: 1 fechamento e R$ 28.000 em agosto.
@@ -234,11 +236,10 @@ export const BOARD_COLUMN_OVERRIDES: Record<string, Partial<Record<CampoMapeavel
   },
   // Dr. Lucas Moura: 2 fechamentos e R$ 33.000 em agosto.
   "18418032339": { dataFechamento: ["Data da consulta"], valor: ["Valor do procedimento"] },
-  // Dra. Estéfani Molinar: a venda conta no mês da cirurgia. Em outubro de
-  // 2026 o Monday tem 2 cirurgias (R$ 14.800 em 21/10 e R$ 15.000 em 15/10);
-  // com a data de fechamento detectada pelo título o painel via só uma.
-  // Sem data da cirurgia, vale a data de fechamento.
-  "18406699335": { dataFechamento: ["Data da cirurgia", "Data de fechamento", "Data Fechamento"], valor: ["Valor da cirurgia"] },
+  // Dra. Estéfani Molinar: a venda conta no mês da Data de fechamento, como na
+  // Dra. Tatiana. Outubro de 2026: 2 vendas (R$ 14.800 e R$ 15.000), as duas
+  // com fechamento em 29/10; a coluna detectada pelo título só via uma.
+  "18406699335": { dataFechamento: FECHAMENTO, valor: ["Valor da cirurgia"] },
 };
 
 /**

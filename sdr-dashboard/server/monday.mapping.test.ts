@@ -67,10 +67,10 @@ describe("mappingForBoard", () => {
     expect(mapping.valor).toContain("numeric_mm0g5ne5");
   });
 
-  it("Dra. Tatiana: só a data da cirurgia e o valor da cirurgia", () => {
+  it("Dra. Tatiana: só a Data de fechamento e o valor da cirurgia", () => {
     const comCirurgia: ColumnMeta[] = [...columns, { id: "cirurgia-data", title: "Data da cirurgia", type: "date" }];
     const mapping = mappingForBoard("18406678106", COLUMN_PROFILES.ellora, comCirurgia);
-    expect(mapping.dataFechamento).toEqual(["cirurgia-data"]);
+    expect(mapping.dataFechamento).toEqual(["fechamento"]);
     expect(mapping.valor).toEqual(["cirurgia-valor"]);
   });
 
@@ -83,11 +83,10 @@ describe("mappingForBoard", () => {
     }
   });
 
-  it("Dra. Estéfani: fechamento pela data da cirurgia e receita pelo valor da cirurgia", () => {
+  it("Dra. Estéfani: só a Data de fechamento e o valor da cirurgia", () => {
     const comCirurgia: ColumnMeta[] = [...columns, { id: "cirurgia-data", title: "Data da cirurgia", type: "date" }];
     const mapping = mappingForBoard("18406699335", COLUMN_PROFILES.ellora, comCirurgia);
-    // sem data da cirurgia, vale a data de fechamento
-    expect(mapping.dataFechamento).toEqual(["cirurgia-data", "fechamento"]);
+    expect(mapping.dataFechamento).toEqual(["fechamento"]);
     expect(mapping.valor).toEqual(["cirurgia-valor"]);
   });
 
