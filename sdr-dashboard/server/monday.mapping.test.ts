@@ -67,9 +67,10 @@ describe("mappingForBoard", () => {
     expect(mapping.valor).toContain("numeric_mm0g5ne5");
   });
 
-  it("Dra. Tatiana: data da consulta e valor da cirurgia, sem reserva", () => {
-    const mapping = mappingForBoard("18406678106", COLUMN_PROFILES.ellora, columns);
-    expect(mapping.dataFechamento).toEqual(["consulta"]);
+  it("Dra. Tatiana: data da cirurgia (reserva: fechamento) e valor da cirurgia", () => {
+    const comCirurgia: ColumnMeta[] = [...columns, { id: "cirurgia-data", title: "Data da cirurgia", type: "date" }];
+    const mapping = mappingForBoard("18406678106", COLUMN_PROFILES.ellora, comCirurgia);
+    expect(mapping.dataFechamento).toEqual(["cirurgia-data", "fechamento"]);
     expect(mapping.valor).toEqual(["cirurgia-valor"]);
   });
 
@@ -110,14 +111,14 @@ describe("mappingForBoard", () => {
 
   it("critério com coluna ausente no board mantém a detecção em vez de esvaziar o campo", () => {
     const semCirurgia = columns.filter(c => c.id !== "cirurgia-valor");
-    const mapping = mappingForBoard("18406678106", COLUMN_PROFILES.ellora, semCirurgia);
+    const mapping = mappingForBoard("18406692406", COLUMN_PROFILES.ellora, semCirurgia);
     expect(mapping.valor[0]).toBe("procedimento-valor");
     expect(mapping.dataFechamento).toEqual(["consulta"]);
   });
 
   it("título do critério casa sem acento e sem diferença de maiúsculas", () => {
     const variante = columns.map(c => (c.id === "consulta" ? { ...c, title: "DATA DA CONSULTA " } : c));
-    const mapping = mappingForBoard("18406678106", COLUMN_PROFILES.ellora, variante);
+    const mapping = mappingForBoard("18406696056", COLUMN_PROFILES.ellora, variante);
     expect(mapping.dataFechamento).toEqual(["consulta"]);
   });
 });

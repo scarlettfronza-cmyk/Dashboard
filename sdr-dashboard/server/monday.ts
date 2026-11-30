@@ -217,8 +217,11 @@ export function mergeMapping(base: ColumnMapping, detected: Partial<ColumnMappin
  * os totais oficiais da gestora (handoff técnico, seção 10.3).
  */
 export const BOARD_COLUMN_OVERRIDES: Record<string, Partial<Record<CampoMapeavel, string[]>>> = {
-  // Dra. Tatiana Patruni: 6 fechamentos e R$ 67.200 em agosto.
-  "18406678106": { dataFechamento: ["Data da consulta"], valor: ["Valor da cirurgia"] },
+  // Dra. Tatiana Patruni: a venda conta no mês da cirurgia, como a gestora
+  // confere no Monday (novembro de 2026: 8 cirurgias, R$ 98.200; pela data da
+  // consulta o painel via 7 e R$ 85.400). Sem data da cirurgia, vale a de
+  // fechamento.
+  "18406678106": { dataFechamento: ["Data da cirurgia", "Data de fechamento", "Data Fechamento"], valor: ["Valor da cirurgia"] },
   // Dr. Jonas Lenzi: 1 fechamento e R$ 8.000 em agosto.
   "18406696056": { dataFechamento: ["Data da consulta"], valor: ["Valor do procedimento"] },
   // Dr. Mansur: 1 fechamento e R$ 28.000 em agosto.
