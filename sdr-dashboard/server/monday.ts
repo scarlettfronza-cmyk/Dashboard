@@ -140,7 +140,9 @@ const TITLE_RULES: { campo: CampoMapeavel; padrao: RegExp; exclui?: RegExp; tipo
   { campo: "valor", padrao: /\b(valor|pre[çc]o|ticket|receita|or[çc]amento)\b/, tipos: ["numbers", "numeric"] },
   // "Data Consulta Fechada" é data de fechamento, não de consulta.
   { campo: "dataConsulta", padrao: /\b(consulta|agendamento|agendada)\b/, exclui: /\bfechad[oa]\b/, tipos: ["date"] },
-  { campo: "dataFechamento", padrao: /\b(fechamento|fechado|fechada|fechou|venda)\b/, tipos: ["date"] },
+  // "Data de fechamento" vence "Data Consulta Fechada" e afins.
+  { campo: "dataFechamento", padrao: /\bfechamento\b/, tipos: ["date"] },
+  { campo: "dataFechamento", padrao: /\b(fechado|fechada|fechou|venda)\b/, tipos: ["date"] },
   { campo: "dataProcedimento", padrao: /\b(procedimento|cirurgia)\b/, exclui: /\bfechad[oa]\b/, tipos: ["date"] },
   // "Data conversão" vence títulos genéricos ("contato", "entrada"): no Dr.
   // Mansur um deles vinha antes e a conversão real ficava sem ser lida.
@@ -219,26 +221,26 @@ export function mergeMapping(base: ColumnMapping, detected: Partial<ColumnMappin
 /** Títulos da coluna "Data de fechamento", como aparecem nos boards. */
 const FECHAMENTO = ["Data de fechamento", "Data Fechamento"];
 
+// Regra da gestora para todas as clínicas: venda conta no mês da Data de
+// fechamento. O handoff usava a data da consulta (e por um tempo a da
+// cirurgia); na Dra. Tatiana em novembro de 2026 isso dava 7 ou 9 contra 8.
 export const BOARD_COLUMN_OVERRIDES: Record<string, Partial<Record<CampoMapeavel, string[]>>> = {
-  // Dra. Tatiana Patruni: a venda conta no mês da Data de fechamento
-  // (definição da gestora, novembro de 2026). Nem a data da consulta nem a da
-  // cirurgia: as duas davam 7 ou 9 contra os 8 fechamentos do mês.
+  // Dra. Tatiana Patruni.
   "18406678106": { dataFechamento: FECHAMENTO, valor: ["Valor da cirurgia"] },
-  // Dr. Jonas Lenzi: 1 fechamento e R$ 8.000 em agosto.
-  "18406696056": { dataFechamento: ["Data da consulta"], valor: ["Valor do procedimento"] },
-  // Dr. Mansur: 1 fechamento e R$ 28.000 em agosto.
+  // Dr. Jonas Lenzi: receita pelo valor do procedimento.
+  "18406696056": { dataFechamento: FECHAMENTO, valor: ["Valor do procedimento"] },
+  // Dr. Mansur: receita pelo valor da cirurgia.
   // Conversão explícita: em outubro de 2026 eram 10 agendamentos (6 em
   // outubro e 4 para novembro), e sem ler "Data conversão" o painel via 6.
   "18406692406": {
-    dataFechamento: ["Data da consulta"],
+    dataFechamento: FECHAMENTO,
     valor: ["Valor da cirurgia"],
     dataConversao: ["Data conversão", "Data de conversão"],
   },
-  // Dr. Lucas Moura: 2 fechamentos e R$ 33.000 em agosto.
-  "18418032339": { dataFechamento: ["Data da consulta"], valor: ["Valor do procedimento"] },
-  // Dra. Estéfani Molinar: a venda conta no mês da Data de fechamento, como na
-  // Dra. Tatiana. Outubro de 2026: 2 vendas (R$ 14.800 e R$ 15.000), as duas
-  // com fechamento em 29/10; a coluna detectada pelo título só via uma.
+  // Dr. Lucas Moura: receita pelo valor do procedimento.
+  "18418032339": { dataFechamento: FECHAMENTO, valor: ["Valor do procedimento"] },
+  // Dra. Estéfani Molinar: outubro de 2026 tem 2 vendas (R$ 14.800 e
+  // R$ 15.000), as duas com fechamento em 29/10.
   "18406699335": { dataFechamento: FECHAMENTO, valor: ["Valor da cirurgia"] },
 };
 

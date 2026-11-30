@@ -56,7 +56,8 @@ describe("mappingFromTitles", () => {
   it("não trata 'Data Consulta Fechada' como data da consulta", () => {
     const mapping = mappingFromTitles(columns);
     expect(mapping.dataConsulta).toEqual(["consulta"]);
-    expect(mapping.dataFechamento).toEqual(["consulta-fechada"]);
+    // "Data de fechamento" vence "Data Consulta Fechada"
+    expect(mapping.dataFechamento).toEqual(["fechamento"]);
   });
 });
 
@@ -77,7 +78,7 @@ describe("mappingForBoard", () => {
   it("Dr. Jonas e Dr. Lucas: valor do procedimento, nunca o valor da consulta", () => {
     for (const boardId of ["18406696056", "18418032339"]) {
       const mapping = mappingForBoard(boardId, COLUMN_PROFILES.ellora, columns);
-      expect(mapping.dataFechamento).toEqual(["consulta"]);
+      expect(mapping.dataFechamento).toEqual(["fechamento"]);
       expect(mapping.valor).toEqual(["procedimento-valor"]);
       expect(mapping.valor).not.toContain("consulta-valor");
     }
@@ -112,12 +113,12 @@ describe("mappingForBoard", () => {
     const semCirurgia = columns.filter(c => c.id !== "cirurgia-valor");
     const mapping = mappingForBoard("18406692406", COLUMN_PROFILES.ellora, semCirurgia);
     expect(mapping.valor[0]).toBe("procedimento-valor");
-    expect(mapping.dataFechamento).toEqual(["consulta"]);
+    expect(mapping.dataFechamento).toEqual(["fechamento"]);
   });
 
   it("título do critério casa sem acento e sem diferença de maiúsculas", () => {
-    const variante = columns.map(c => (c.id === "consulta" ? { ...c, title: "DATA DA CONSULTA " } : c));
+    const variante = columns.map(c => (c.id === "fechamento" ? { ...c, title: "DATA DE FECHAMENTO " } : c));
     const mapping = mappingForBoard("18406696056", COLUMN_PROFILES.ellora, variante);
-    expect(mapping.dataFechamento).toEqual(["consulta"]);
+    expect(mapping.dataFechamento).toEqual(["fechamento"]);
   });
 });
