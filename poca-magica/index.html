@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Poça Mágica</title>
+<meta name="description" content="Aprender com Milo e Lulu: alfabetização e matemática brincando, para crianças de 4 a 8 anos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<!-- Barra de som: sempre visível -->
+<div class="sombar" role="group" aria-label="Som">
+  <button id="btnNarracao" class="somb" aria-pressed="true" title="Ligar ou desligar a narração"></button>
+  <button id="btnEfeitos" class="somb" aria-pressed="true" title="Ligar ou desligar os sons"></button>
+</div>
+
+<div id="bolhas" aria-hidden="true"></div>
+
+<!-- TELA INICIAL -->
+<section id="t-inicio" class="tela inicio">
+  <div class="ceu">
+    <div class="capa" aria-hidden="true"><img src="midia/capa.jpg" alt=""></div>
+    <div class="inicio-txt">
+      <p class="sub">Aprender com</p>
+      <h1>Milo <span>e</span> Lulu</h1>
+      <p class="poca">Poça Mágica</p>
+      <div class="dupla">
+        <figure class="fala-ini"><div class="avatar" data-ch="milo" data-mood="feliz"></div><figcaption>“Calma, calma, deixa comigo!”</figcaption></figure>
+        <figure class="fala-ini"><div class="avatar" data-ch="lulu" data-mood="animada"></div><figcaption>“Uhuu!”</figcaption></figure>
+      </div>
+      <button class="btn grande amarelo" id="btnBrincar">Vamos brincar!</button>
+      <button class="btn lilas" id="btnHistoria">Ver a historinha</button>
+    </div>
+  </div>
+  <footer class="rodape">
+    <button class="link-pais" id="btnPais">Área dos pais</button>
+    <small>Sem anúncios. Sem chat. Sem compras.</small>
+  </footer>
+</section>
+
+<!-- QUEM VAI BRINCAR -->
+<section id="t-quem" class="tela" hidden>
+  <header class="topo"><button class="voltar" data-ir="inicio" aria-label="Voltar"></button><h2>Quem vai brincar?</h2></header>
+  <div class="perfis" id="listaPerfis"></div>
+</section>
+
+<!-- CADASTRO -->
+<section id="t-cadastro" class="tela" hidden>
+  <header class="topo"><button class="voltar" data-ir="inicio" aria-label="Voltar"></button><h2>Oi! Vamos nos conhecer?</h2></header>
+  <form id="formCadastro" class="cartao cadastro" autocomplete="off">
+    <label for="nomeCrianca" class="rot">Qual é o seu nome?</label>
+    <input id="nomeCrianca" maxlength="20" required placeholder="Seu nome">
+    <p class="rot">Quantos anos você tem?</p>
+    <div class="idades" id="idades">
+      <button type="button" data-idade="4">4</button><button type="button" data-idade="5">5</button><button type="button" data-idade="6">6</button><button type="button" data-idade="7">7</button><button type="button" data-idade="8">8</button>
+    </div>
+    <p class="rot">Quem vai brincar com você?</p>
+    <div class="amigos">
+      <button type="button" data-amigo="milo" class="amigo"><span class="avatar" data-ch="milo" data-mood="feliz"></span>Milo</button>
+      <button type="button" data-amigo="lulu" class="amigo"><span class="avatar" data-ch="lulu" data-mood="feliz"></span>Lulu</button>
+    </div>
+    <p class="aviso" id="avisoCadastro" hidden></p>
+    <button class="btn grande verde" type="submit">Pronto!</button>
+  </form>
+</section>
+
+<!-- TRILHAS -->
+<section id="t-mapa" class="tela" hidden>
+  <header class="topo mapa-topo">
+    <button class="voltar" data-ir="quem" aria-label="Trocar criança"></button>
+    <h2 id="olaNome">Oi!</h2>
+    <div class="placar"><span class="estrela-ico" aria-hidden="true"></span><b id="totalEstrelas">0</b></div>
+  </header>
+  <div class="guia" id="guiaMapa"></div>
+  <div class="trilhas" id="listaTrilhas"></div>
+  <button class="btn lilas album-btn" id="btnAlbum">Meu álbum de adesivos</button>
+</section>
+
+<!-- JOGO -->
+<section id="t-jogo" class="tela jogo" hidden>
+  <header class="jogo-topo">
+    <button class="voltar" id="sairJogo" aria-label="Sair do jogo"></button>
+    <div class="progresso" id="progresso" aria-label="Progresso"></div>
+    <span class="nivel" id="nivelTag"></span>
+  </header>
+  <div class="palco">
+    <div class="narrador">
+      <div class="avatar" id="narradorAvatar"></div>
+      <div class="balao"><p id="pergunta"></p><button class="ouvir" id="btnOuvir" aria-label="Ouvir de novo"></button></div>
+    </div>
+    <div class="visual" id="visual"></div>
+    <div class="opcoes" id="opcoes"></div>
+  </div>
+</section>
+
+<!-- EXPLICAÇÃO (aparece sobre o jogo) -->
+<div class="modal" id="explica" hidden role="dialog" aria-modal="true" aria-labelledby="explicaTxt">
+  <div class="cartao explica-c">
+    <div class="explica-topo"><div class="avatar" id="explicaAvatar"></div><p id="explicaTxt"></p></div>
+    <div class="desenho" id="explicaDesenho"></div>
+    <button class="btn grande verde" id="btnEntendi">Entendi! Vamos lá</button>
+  </div>
+</div>
+
+<!-- FIM DA LIÇÃO -->
+<section id="t-fim" class="tela fim" hidden>
+  <div class="fim-c">
+    <div class="estrelao" aria-hidden="true"></div>
+    <h2 id="fimTitulo">Muito bem!</h2>
+    <p id="fimTexto"></p>
+    <div class="ganhou"><p>Você ganhou um adesivo novo:</p><div id="fimAdesivo"></div></div>
+    <div class="fim-botoes">
+      <button class="btn grande amarelo" id="btnDeNovo">Brincar de novo</button>
+      <button class="btn azul" id="btnVoltarMapa">Escolher outra trilha</button>
+    </div>
+  </div>
+</section>
+
+<!-- ÁLBUM -->
+<section id="t-album" class="tela" hidden>
+  <header class="topo"><button class="voltar" data-ir="mapa" aria-label="Voltar"></button><h2>Meu álbum</h2></header>
+  <p class="album-info" id="albumInfo"></p>
+  <div class="album" id="album"></div>
+</section>
+
+<!-- HISTORINHA -->
+<section id="t-historia" class="tela historia" hidden>
+  <header class="topo"><button class="voltar" data-ir="inicio" aria-label="Voltar"></button><h2>A Bolha Mágica</h2></header>
+  <div class="video-c"><video id="video" src="midia/historinha.mp4" poster="midia/capa.jpg" controls playsinline preload="none"></video></div>
+</section>
+
+<!-- ÁREA DOS PAIS -->
+<section id="t-pais" class="tela pais" hidden>
+  <header class="topo"><button class="voltar" data-ir="inicio" aria-label="Voltar"></button><h2>Área dos pais</h2></header>
+  <form class="cartao portao" id="formSenha" autocomplete="off">
+    <p id="senhaMsg">Crie uma senha para a área dos pais.</p>
+    <label for="senha" class="rot">Senha</label>
+    <input id="senha" type="password" minlength="4" required inputmode="text" autocomplete="new-password">
+    <div id="senha2Box"><label for="senha2" class="rot">Repita a senha</label><input id="senha2" type="password" minlength="4" autocomplete="new-password"></div>
+    <p class="aviso" id="avisoSenha" hidden></p>
+    <button class="btn azul" type="submit">Entrar</button>
+  </form>
+  <div id="painel" hidden></div>
+</section>
+
+<script src="personagens.js"></script>
+<script src="trilhas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
