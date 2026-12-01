@@ -259,7 +259,15 @@ tr.alerta{background:var(--amarelo2)}
 .barra{flex:1;height:12px;border-radius:6px;background:var(--ceu2);overflow:hidden;min-width:60px}
 .barra span{display:block;height:100%;background:var(--verde);border-radius:6px}
 .filho-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.voz-c{margin-bottom:20px}
+.voz-c h3{font-size:24px;margin-bottom:6px}
+.voz-c p{margin:0 0 10px;color:var(--suave)}
+.voz-linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.voz-linha .rot{margin:0;font-size:18px}
+select{font:inherit;font-size:16px;padding:10px 14px;border-radius:14px;border:3px solid var(--borda);background:var(--ceu2);color:var(--tinta);max-width:100%}
 .pais-rodape p{margin:0;color:var(--suave)}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.barra-c{min-width:110px}}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.bolha{display:none}}
+
+#painel>.cartao{margin-bottom:20px}

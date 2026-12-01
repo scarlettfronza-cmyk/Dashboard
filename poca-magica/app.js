@@ -17,20 +17,43 @@
   const perfil = () => D.perfis.find(p => p.id === D.atual);
   const novoStats = () => Object.fromEntries(ORDEM.map(t => [t, { licoes: 0, respostas: 0, acertos: 0, tempo: 0 }]));
 
-  /* ---------- Voz (narração) ---------- */
-  let vozPt = null;
-  const acharVoz = () => { try { const vs = speechSynthesis.getVoices(); vozPt = vs.find(v => v.lang === 'pt-BR') || vs.find(v => v.lang && v.lang.startsWith('pt')) || null; } catch (e) {} };
-  try { acharVoz(); speechSynthesis.onvoiceschanged = acharVoz; } catch (e) {}
+  /* ---------- Voz (narração) ----------
+     A voz vem do aparelho. Escolhemos a voz em português mais natural e feminina,
+     falamos frase por frase, devagar e com tom só um pouco mais agudo (tom alto demais soa robótico). */
+  let vozes = [], vozPt = null;
+  const notaVoz = (v) => {
+    const n = (v.name || '').toLowerCase(); let s = 0;
+    if (v.lang === 'pt-BR' || v.lang === 'pt_BR') s += 50; else if ((v.lang || '').startsWith('pt')) s += 10; else return -1;
+    if (/natural|neural|online|premium|enhanced|melhorad|aprimorad/.test(n)) s += 30;
+    if (/francisca|thalita|leticia|letícia|luciana|fernanda|vitoria|vitória|maria|camila|yara|giovanna|brenda|elza|manuela|leila|raquel|female|feminin/.test(n)) s += 20;
+    if (/google/.test(n)) s += 12;
+    if (/antonio|daniel|felipe|ricardo|valerio|donato|fabio|julio|humberto|male/.test(n)) s -= 15;
+    if (/eloquence|grandma|grandpa|rocko|shelley|flo|reed|sandy|espeak/.test(n)) s -= 40;
+    return s;
+  };
+  const acharVoz = () => {
+    try {
+      vozes = speechSynthesis.getVoices().filter(v => notaVoz(v) >= 0).sort((a, b) => notaVoz(b) - notaVoz(a));
+      vozPt = vozes.find(v => v.voiceURI === D.som.voz) || vozes[0] || null;
+      if (telaAtual === 'pais' && paisOk) renderPainel();
+    } catch (e) {}
+  };
+  const TOM = { lulu: { pitch: 1.18, rate: .92 }, milo: { pitch: 1.0, rate: .84 } };
+  const paraFala = (t) => t.replace(/Uhuu+!?/gi, 'Uhúúu!').replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim();
   const calar = () => { try { speechSynthesis.cancel(); } catch (e) {} };
   const falar = (texto, ch = 'milo', fim) => {
     calar();
     if (!D.som.fala || !('speechSynthesis' in window)) { if (fim) setTimeout(fim, 300); return; }
     try {
-      const u = new SpeechSynthesisUtterance(texto);
-      u.lang = 'pt-BR'; if (vozPt) u.voice = vozPt;
-      u.rate = ch === 'lulu' ? 1 : .9; u.pitch = ch === 'lulu' ? 1.4 : .95;
-      if (fim) u.onend = fim;
-      speechSynthesis.speak(u);
+      const frases = paraFala(texto).match(/[^.!?]+[.!?]*/g) || [texto];
+      const t = TOM[ch] || TOM.milo;
+      frases.forEach((f, i) => {
+        const u = new SpeechSynthesisUtterance(f.trim());
+        u.lang = 'pt-BR'; if (vozPt) u.voice = vozPt;
+        u.pitch = t.pitch; u.rate = t.rate; u.volume = 1;
+        if (fim && i === frases.length - 1) u.onend = fim;
+        speechSynthesis.speak(u);
+      });
     } catch (e) { if (fim) fim(); }
   };
 
@@ -425,8 +448,14 @@
     }).join('') + barraPais();
     ligarPais();
   }
-  const barraPais = () => `<div class="cartao pais-rodape"><p>Os dados ficam guardados só neste aparelho. Não há anúncios, chat nem compras.</p><div class="filho-acoes"><button class="btn mini" id="trocarSenha">Trocar senha</button><button class="btn mini" id="sairPais">Sair da área dos pais</button></div></div>`;
+  const opcaoVoz = () => vozes.length
+    ? `<div class="cartao voz-c"><h3>Voz da narração</h3><p>A voz vem do próprio aparelho. Escolha a que soar mais gostosa para a criança.</p><div class="voz-linha"><label for="escolheVoz" class="rot">Voz</label><select id="escolheVoz">${vozes.map(v => `<option value="${esc(v.voiceURI)}"${vozPt && v.voiceURI === vozPt.voiceURI ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div><div class="filho-acoes"><button class="btn mini" data-teste="lulu">Ouvir a Lulu</button><button class="btn mini" data-teste="milo">Ouvir o Milo</button></div></div>`
+    : `<div class="cartao voz-c"><h3>Voz da narração</h3><p>Este aparelho não tem voz em português instalada. Dá para instalar nas configurações do celular, em Acessibilidade, Texto para fala.</p></div>`;
+  const barraPais = () => opcaoVoz() + `<div class="cartao pais-rodape"><p>Os dados ficam guardados só neste aparelho. Não há anúncios, chat nem compras.</p><div class="filho-acoes"><button class="btn mini" id="trocarSenha">Trocar senha</button><button class="btn mini" id="sairPais">Sair da área dos pais</button></div></div>`;
   function ligarPais() {
+    const sv = $('#escolheVoz');
+    if (sv) sv.addEventListener('change', () => { D.som.voz = sv.value; vozPt = vozes.find(v => v.voiceURI === sv.value) || vozPt; salvar(); falar('Oi! Eu sou a Lulu. Uhuu!', 'lulu'); });
+    $$('[data-teste]').forEach(b => b.addEventListener('click', () => b.dataset.teste === 'lulu' ? falar('Oi! Eu sou a Lulu. Vamos brincar? Uhuu!', 'lulu') : falar('Oi, eu sou o Milo. Calma, calma, deixa comigo!', 'milo')));
     $$('[data-refazer]').forEach(b => b.addEventListener('click', () => { const p = D.perfis.find(x => x.id === b.dataset.refazer); p.testeFeito = false; salvar(); b.textContent = 'Feito: o teste aparece na próxima vez'; b.disabled = true; }));
     $$('[data-apagar]').forEach(b => b.addEventListener('click', () => {
       if (!b.classList.contains('confirma')) { b.classList.add('confirma'); b.textContent = 'Toque de novo para apagar'; return; }
@@ -437,6 +466,7 @@
   }
 
   /* ---------- Início ---------- */
+  try { acharVoz(); speechSynthesis.onvoiceschanged = acharVoz; } catch (e) {}
   renderSom();
   avatares();
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#explica').hidden) $('#btnEntendi').click(); });
