@@ -27,10 +27,22 @@ type Props = {
 export function EnviarWhatsApp({ open, onClose, managerToken, clientId, clientName, from, to, onConfigurarGrupo }: Props) {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const [texto, setTexto] = useState("");
+  const [modo, setModo] = useState<"link" | "card">("link");
+  const [legenda, setLegenda] = useState("");
+
+  const previaCard = trpc.whatsapp.previewCardAsManager.useQuery(
+    { managerToken, clientId, from, to },
+    { enabled: open && modo === "card" && !!managerToken, staleTime: 60_000, refetchOnWindowFocus: false },
+  );
+  useEffect(() => { if (previaCard.data) setLegenda(previaCard.data.legenda); }, [previaCard.data]);
+  const enviarCard = trpc.whatsapp.sendCardAsManager.useMutation({
+    onSuccess: () => { toast.success("Card enviado no grupo do WhatsApp!"); onClose(); },
+    onError: (e) => toast.error(e.message || "Não foi possível enviar"),
+  });
 
   const previa = trpc.whatsapp.previewReportAsManager.useQuery(
     { managerToken, clientId, from, to, origin },
-    { enabled: open && !!managerToken && !!origin },
+    { enabled: open && modo === "link" && !!managerToken && !!origin },
   );
 
   // Cada abertura começa do texto padrão para o período atual.
@@ -57,7 +69,38 @@ export function EnviarWhatsApp({ open, onClose, managerToken, clientId, clientNa
           <p className="text-xs text-muted-foreground">
             <span className="font-semibold text-foreground">{clientName}</span> · {formatarPeriodo(from, to)}
           </p>
+          <div className="flex gap-1 rounded-lg p-1 bg-muted/40 border border-border w-fit">
+            {([["link", "Mensagem com link"], ["card", "Card de resultados"]] as const).map(([m, r]) => (
+              <button key={m} onClick={() => setModo(m)} className="text-xs font-semibold px-3 py-1.5 rounded-md transition-colors"
+                style={modo === m ? { background: "#E63946", color: "#fff" } : { color: "inherit" }}>{r}</button>
+            ))}
+          </div>
 
+          {modo === "card" && (
+            <div className="space-y-2">
+              {previaCard.isLoading && <p className="text-xs text-muted-foreground animate-pulse">Gerando a imagem com os números do período...</p>}
+              {previaCard.error && <p className="text-xs" style={{ color: "#ff8a94" }}>{previaCard.error.message}</p>}
+              {previaCard.data && !previaCard.data.grupoConfigurado && (
+                <div className="rounded-lg px-3 py-2 text-xs" style={{ background: "rgba(230,57,70,0.10)", border: "1px solid rgba(230,57,70,0.35)", color: "#ff8a94" }}>
+                  Este cliente ainda não tem grupo de WhatsApp escolhido. <button className="underline font-semibold" onClick={onConfigurarGrupo}>Escolher grupo</button>
+                </div>
+              )}
+              {previaCard.data?.avisos.map((a) => <p key={a} className="text-xs m-0" style={{ color: "#eda100" }}>{a}</p>)}
+              {previaCard.data && (
+                <div className="flex gap-3 items-start flex-wrap">
+                  <img src={previaCard.data.imagem} alt="Prévia do card" className="rounded-lg w-[200px] border border-border" />
+                  <div className="flex-1 min-w-[200px] space-y-1">
+                    <p className="text-[11px] text-muted-foreground m-0">Legenda da imagem</p>
+                    <textarea value={legenda} onChange={(e) => setLegenda(e.target.value)} rows={5} maxLength={1000}
+                      className="w-full text-sm rounded-lg px-3 py-2 bg-muted/40 border border-border text-foreground focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed" />
+                    <p className="text-[11px] text-muted-foreground m-0">A imagem vai em tamanho cheio (1080×1920). Foto e especialidade se ajustam nas configurações do cliente.</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {modo === "link" && (<>
           {previa.isLoading && <p className="text-xs text-muted-foreground animate-pulse">Montando a mensagem...</p>}
           {previa.error && <p className="text-xs" style={{ color: "#ff8a94" }}>{previa.error.message}</p>}
 
@@ -92,16 +135,26 @@ export function EnviarWhatsApp({ open, onClose, managerToken, clientId, clientNa
               </p>
             </>
           )}
+          </>)}
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button
-            disabled={!previa.data || !!semGrupo || !!semLink || enviar.isPending}
-            onClick={() => enviar.mutate({ managerToken, clientId, from, to, origin, reportText: texto })}
-            style={{ background: "#25D366", color: "#062b16" }}>
-            {enviar.isPending ? "Enviando..." : "💬 Enviar agora"}
-          </Button>
+          {modo === "link" ? (
+            <Button
+              disabled={!previa.data || !!semGrupo || !!semLink || enviar.isPending}
+              onClick={() => enviar.mutate({ managerToken, clientId, from, to, origin, reportText: texto })}
+              style={{ background: "#25D366", color: "#062b16" }}>
+              {enviar.isPending ? "Enviando..." : "💬 Enviar agora"}
+            </Button>
+          ) : (
+            <Button
+              disabled={!previaCard.data || !previaCard.data.grupoConfigurado || enviarCard.isPending}
+              onClick={() => enviarCard.mutate({ managerToken, clientId, from, to, legenda })}
+              style={{ background: "#25D366", color: "#062b16" }}>
+              {enviarCard.isPending ? "Enviando..." : "🖼️ Enviar card"}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

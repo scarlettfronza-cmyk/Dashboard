@@ -76,3 +76,20 @@ export function tabelasFaltando(esperadas: string[], existentes: string[]): stri
   const tem = new Set(existentes.map((t) => t.toLowerCase()));
   return esperadas.filter((t) => !tem.has(t.toLowerCase()));
 }
+
+const ADD_COLUNA = /^ALTER TABLE\s+`?([a-zA-Z_][a-zA-Z0-9_]*)`?\s+ADD\s+(?:COLUMN\s+)?`?([a-zA-Z_][a-zA-Z0-9_]*)`?/i;
+
+export type ColunaAdicionada = { tabela: string; coluna: string; comando: string };
+
+/**
+ * Colunas que as migrações acrescentam a tabelas já existentes. Serve para
+ * completar um banco que tem a tabela, mas foi criado antes da coluna.
+ */
+export function colunasAdicionadas(migracoes: string[]): ColunaAdicionada[] {
+  const saida: ColunaAdicionada[] = [];
+  for (const sql of migracoes) for (const c of comandosDaMigracao(sql)) {
+    const m = ADD_COLUNA.exec(c.trim());
+    if (m) saida.push({ tabela: m[1], coluna: m[2], comando: c });
+  }
+  return saida;
+}

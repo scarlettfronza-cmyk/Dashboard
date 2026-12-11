@@ -11,7 +11,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
 import { resolveModuleDir } from "./_core/moduleDir";
-import { comandosParaTabela, tabelasDasMigracoes, tabelasFaltando } from "./schemaFaltante";
+import { colunasAdicionadas, comandosParaTabela, tabelasDasMigracoes, tabelasFaltando } from "./schemaFaltante";
 
 function lerMigracoes(): string[] {
   const aqui = resolveModuleDir(import.meta.dirname, import.meta.url);
@@ -49,7 +49,20 @@ export async function garantirTabelas(url = process.env.DATABASE_URL): Promise<{
         resultado.falhas.push(`${tabela}: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
-    if (resultado.criadas.length) console.log(`[Schema] Tabelas criadas: ${resultado.criadas.join(", ")}`);
+    // Colunas novas em tabelas que já existiam (ex.: foto do card em clients).
+    const atuais = new Set([...existentes, ...resultado.criadas]);
+    for (const col of colunasAdicionadas(migracoes)) {
+      if (!atuais.has(col.tabela)) continue;
+      try {
+        const [cols] = await conn.query<mysql.RowDataPacket[]>("SHOW COLUMNS FROM ?? LIKE ?", [col.tabela, col.coluna]);
+        if (cols.length) continue;
+        await conn.query(col.comando);
+        resultado.criadas.push(`${col.tabela}.${col.coluna}`);
+      } catch (e) {
+        resultado.falhas.push(`${col.tabela}.${col.coluna}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    if (resultado.criadas.length) console.log(`[Schema] Tabelas/colunas criadas: ${resultado.criadas.join(", ")}`);
     for (const f of resultado.falhas) console.error(`[Schema] Falha ao criar ${f}`);
   } catch (e) {
     console.error("[Schema] Não foi possível conferir as tabelas:", e instanceof Error ? e.message : e);

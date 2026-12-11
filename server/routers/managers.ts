@@ -936,6 +936,33 @@ export const managersRouter = router({
   // ── Carteira inteira num período: CPL de cada cliente e de cada campanha ──
   // Consulta os clientes em paralelo (poucos por vez: cada um bate na API do
   // Meta). Falha em um cliente vira uma linha "erro", não derruba a tela.
+  // ── Card de resultados: foto e especialidade do profissional ──────────────
+  getCardConfigAsManager: publicProcedure
+    .input(z.object({ token: z.string(), clientId: z.number() }))
+    .query(async ({ input }) => {
+      await verifyManagerOwnsClient(input.token, input.clientId);
+      const c = await getClientById(input.clientId);
+      return { foto: c?.fotoCard ?? null, especialidade: c?.especialidade ?? null };
+    }),
+
+  salvarCardConfigAsManager: publicProcedure
+    .input(z.object({
+      token: z.string(), clientId: z.number(),
+      foto: z.string().max(3_000_000).nullable().optional(), // data URL já reduzida no navegador
+      especialidade: z.string().max(120).nullable().optional(),
+    }))
+    .mutation(async ({ input }) => {
+      await verifyManagerOwnsClient(input.token, input.clientId);
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "DB unavailable" });
+      if (input.foto && !/^data:image\/(jpeg|png|webp);base64,/.test(input.foto)) throw new TRPCError({ code: "BAD_REQUEST", message: "Foto precisa ser JPG, PNG ou WebP." });
+      const set: Partial<{ fotoCard: string | null; especialidade: string | null }> = {};
+      if (input.foto !== undefined) set.fotoCard = input.foto;
+      if (input.especialidade !== undefined) set.especialidade = input.especialidade?.trim() || null;
+      await db.update(clients).set(set).where(eq(clients.id, input.clientId));
+      return { ok: true };
+    }),
+
   // ── Rastreio de leads de formulário e CAPI, pela gestora ──────────────────
   sincronizarLeadAdsAsManager: publicProcedure
     .input(z.object({ token: z.string(), clientId: z.number(), diasAtras: z.number().min(1).max(365).optional() }))

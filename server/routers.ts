@@ -11,7 +11,7 @@ import { leadTrackingRouter } from "./routers/leadTracking";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { verifyManagerJwt, verifyManagerOwnsClient } from "./managerAuth";
-import { corpoPadrao, linkRelatorio, montarMensagemRelatorio } from "@shared/whatsappRelatorio";
+import { corpoPadrao, linkRelatorio, montarMensagemRelatorio, ASSINATURA } from "@shared/whatsappRelatorio";
 import { getClientsByUserId, createClient, deleteClient, getIntegrationsByClientId,
   getIntegration, upsertIntegration, getSnapshotsByClientId,
   getSnapshotsInRange, upsertSnapshot, getDb, getClientById,
@@ -1482,6 +1482,25 @@ async function enviarRelatorioDoCliente(input: { clientId: number; from: string;
   return { success: true as const, message, cartao: false };
 }
 
+function legendaCard(periodo: string): string {
+  return `📊 *Relatório de resultados · ${periodo}*\nSegue o resumo do mês. Qualquer dúvida, é só me chamar por aqui.\n${ASSINATURA}`;
+}
+
+async function enviarCardDoCliente(clientId: number, from: string, to: string, legenda?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const { clients: clientsTable } = await import("../drizzle/schema");
+  const row = (await db.select({ g: clientsTable.whatsappGroupId }).from(clientsTable).where(drizzleEq(clientsTable.id, clientId)).limit(1))[0];
+  if (!row?.g) throw new Error("Grupo de WhatsApp não configurado para este cliente");
+  const { dadosDoCard, renderizarCard } = await import("./cardResultados");
+  const { dados } = await dadosDoCard(clientId, from, to);
+  const png = await renderizarCard(dados, 1080);
+  const { sendGroupImage } = await import("./zapApi");
+  const r = await sendGroupImage(row.g, `data:image/png;base64,${png.toString("base64")}`, legenda?.trim() || legendaCard(dados.periodo));
+  if (!r.success) throw new Error(r.error || "O Z-API não aceitou a imagem");
+  return { success: true as const };
+}
+
 const envioInput = z.object({
   clientId: z.number(),
   from: z.string(),
@@ -1581,6 +1600,50 @@ const whatsappRouter = router({
         link: client.publicToken ? linkRelatorio(input.origin, client.publicToken, input.from, input.to) : null,
         grupoConfigurado: !!client.whatsappGroupId,
       };
+    }),
+
+  // ── Card de resultados (imagem) ───────────────────────────────────────────
+  previewCardAsManager: publicProcedure
+    .input(z.object({ clientId: z.number(), from: z.string(), to: z.string(), managerToken: z.string() }))
+    .query(async ({ input }) => {
+      await verifyManagerOwnsClient(input.managerToken, input.clientId);
+      const { dadosDoCard, renderizarCard } = await import("./cardResultados");
+      const { dados, avisos } = await dadosDoCard(input.clientId, input.from, input.to);
+      const png = await renderizarCard(dados, 720);
+      const db = await getDb();
+      const { clients: clientsTable } = await import("../drizzle/schema");
+      const row = db ? (await db.select({ g: clientsTable.whatsappGroupId }).from(clientsTable).where(drizzleEq(clientsTable.id, input.clientId)).limit(1))[0] : null;
+      return { imagem: `data:image/png;base64,${png.toString("base64")}`, avisos, grupoConfigurado: Boolean(row?.g), legenda: legendaCard(dados.periodo) };
+    }),
+
+  sendCardAsManager: publicProcedure
+    .input(z.object({ clientId: z.number(), from: z.string(), to: z.string(), managerToken: z.string(), legenda: z.string().max(1000).optional() }))
+    .mutation(async ({ input }) => {
+      await verifyManagerOwnsClient(input.managerToken, input.clientId);
+      return enviarCardDoCliente(input.clientId, input.from, input.to, input.legenda);
+    }),
+
+  // Para todos os clientes da gestora com grupo configurado, um por vez.
+  sendCardParaTodosAsManager: publicProcedure
+    .input(z.object({ from: z.string(), to: z.string(), managerToken: z.string() }))
+    .mutation(async ({ input }) => {
+      const { managerId } = await verifyManagerJwt(input.managerToken);
+      const db = await getDb();
+      if (!db) throw new Error("DB unavailable");
+      const { clients: clientsTable, managerClients: mc } = await import("../drizzle/schema");
+      const lista = await db.select({ id: clientsTable.id, name: clientsTable.name, grupo: clientsTable.whatsappGroupId })
+        .from(mc).innerJoin(clientsTable, drizzleEq(clientsTable.id, mc.clientId)).where(drizzleEq(mc.managerId, managerId));
+      const resultados: Array<{ id: number; nome: string; ok: boolean; motivo?: string }> = [];
+      for (const c of lista) {
+        if (!c.grupo) { resultados.push({ id: c.id, nome: c.name, ok: false, motivo: "sem grupo de WhatsApp" }); continue; }
+        try {
+          await enviarCardDoCliente(c.id, input.from, input.to);
+          resultados.push({ id: c.id, nome: c.name, ok: true });
+        } catch (e) {
+          resultados.push({ id: c.id, nome: c.name, ok: false, motivo: e instanceof Error ? e.message : String(e) });
+        }
+      }
+      return { enviados: resultados.filter((r) => r.ok).length, resultados };
     }),
 
   // Send report link to WhatsApp group (admin)

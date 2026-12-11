@@ -1,4 +1,4 @@
-import { bigint, index, int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, json, boolean } from "drizzle-orm/mysql-core";
+import { bigint, index, int, mysqlEnum, mysqlTable, text, mediumtext, timestamp, varchar, decimal, json, boolean } from "drizzle-orm/mysql-core";
 
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
@@ -34,6 +34,8 @@ export const clients = mysqlTable("clients", {
   metaCAPIToken: text("metaCAPIToken"), // Meta Conversions API access token
   reportTheme: varchar("reportTheme", { length: 10 }).default("dark"), // Tema do relatório público: 'dark' (Escarlate) ou 'light' (claro)
   whatsappGroupId: varchar("whatsappGroupId", { length: 255 }), // ID do grupo de WhatsApp para envio de relatórios
+  fotoCard: mediumtext("fotoCard"), // Foto do profissional (data URL) para o card de resultados
+  especialidade: varchar("especialidade", { length: 120 }), // Ex.: "Cirurgião plástico", no card de resultados
   campaignTypes: varchar("campaignTypes", { length: 500 }), // JSON array de tipos de campanha: ["lead","profile_visit","awareness"]
   leadChannel: varchar("leadChannel", { length: 50 }), // Canal principal de captação: whatsapp, instagram, formulario ou misto
   targetCpl: decimal("targetCpl", { precision: 15, scale: 2 }), // Meta de custo por lead

@@ -238,6 +238,10 @@ R$ 200 (crítico abaixo de R$ 50). Precisa de um bot seu e do id da conversa.
 Os tokens de relatório vieram no backup, na coluna `publicToken` da tabela
 `clients`.
 
+## 6e-1. Card de resultados (imagem no WhatsApp)
+
+Imagem vertical com a foto do profissional e os números do mês, gerada no servidor (sem navegador: satori + resvg, fontes dos pacotes @fontsource). Em cada cliente, Configurações, cartão "Card de resultados": suba a foto (reduzida no navegador antes de salvar) e a especialidade. O envio fica no botão WhatsApp do painel, aba "Card de resultados", com prévia e legenda; em Configurações, "Card de resultados para todos os grupos" manda o mês para todos de uma vez. As colunas `fotoCard` e `especialidade` são criadas sozinhas na subida.
+
 ## 6e. Varredura matinal e diário de decisões
 
 Rotina do playbook dentro do painel:

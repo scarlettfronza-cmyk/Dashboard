@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { TokenAgencia } from "@/components/report/TokenAgencia";
 import { ContasAnuncio } from "@/components/report/ContasAnuncio";
+import { CardParaTodos } from "@/components/report/CardResultados";
 import { QuadrosMonday } from "@/components/report/QuadrosMonday";
 import { StatusWhatsApp } from "@/components/report/StatusWhatsApp";
 import { AlertasTelegram } from "@/components/report/AlertasTelegram";
@@ -89,6 +90,7 @@ export default function ManagerSettings() {
           <ContasAnuncio managerToken={token ?? ""} />
           <QuadrosMonday managerToken={token ?? ""} />
           <StatusWhatsApp managerToken={token ?? ""} />
+          <CardParaTodos managerToken={token ?? ""} />
           <AlertasTelegram managerToken={token ?? ""} />
           <Equipe managerToken={token ?? ""} />
 

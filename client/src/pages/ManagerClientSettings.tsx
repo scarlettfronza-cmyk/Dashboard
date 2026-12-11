@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { DiagnosticoMeta } from "@/components/report/DiagnosticoMeta";
 import { trpc } from "@/lib/trpc";
+import { CardResultadosConfig } from "@/components/report/CardResultados";
 import { getNextPrePaidStatus } from "@/lib/prePaid";
 import { useLocation, useParams } from "wouter";
 import { toast } from "sonner";
@@ -1065,6 +1066,10 @@ export default function ManagerClientSettings() {
           </SectionCard>
 
           {/* ─── Grupo de WhatsApp (Z-API) ─────────────────────────────────────── */}
+          <SectionCard title="Card de resultados (imagem para o WhatsApp)" icon="🖼️" accentColor="oklch(0.65 0.15 250)">
+            {token && <CardResultadosConfig token={token} clientId={clientId} />}
+          </SectionCard>
+
           <SectionCard title="Grupo de WhatsApp" icon="💬" accentColor="oklch(0.72 0.18 145)">
             <p className="text-sm" style={{ color: "oklch(0.50 0.010 240)" }}>
               Selecione o grupo de WhatsApp para envio automático de relatórios.

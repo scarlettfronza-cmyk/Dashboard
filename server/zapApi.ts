@@ -102,6 +102,23 @@ export async function sendGroupLink(
 }
 
 /**
+ * Manda uma imagem (data URL base64) com legenda para grupo ou número.
+ */
+export async function sendGroupImage(groupId: string, imageDataUrl: string, caption: string): Promise<{ success: boolean; error?: string }> {
+  const c = credenciais();
+  if (c.faltando.length) return { success: false, error: `Z-API não configurado (faltam: ${c.faltando.join(", ")})` };
+  try {
+    const url = `${ZAPI_BASE}/instances/${c.instanceId}/token/${c.token}/send-image`;
+    const resp = await fetch(url, { method: "POST", headers: getHeaders(c.clientToken!), body: JSON.stringify({ phone: groupId, image: imageDataUrl, caption }) });
+    const data = await resp.json() as { zaapId?: string; messageId?: string; error?: string };
+    if (!resp.ok || data.error) return { success: false, error: data.error || `HTTP ${resp.status}` };
+    return { success: true };
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/**
  * Get all WhatsApp groups the instance has access to (fetches all pages)
  */
 export async function listGroups(): Promise<{ id: string; name: string }[]> {

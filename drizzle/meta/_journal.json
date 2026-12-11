@@ -218,6 +218,13 @@
       "when": 1791000000000,
       "tag": "0030_diario_decisoes",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "5",
+      "when": 1796000000000,
+      "tag": "0031_card_resultados",
+      "breakpoints": true
     }
   ]
 }
