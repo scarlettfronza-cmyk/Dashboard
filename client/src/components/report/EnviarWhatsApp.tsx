@@ -91,9 +91,9 @@ export function EnviarWhatsApp({ open, onClose, managerToken, clientId, clientNa
                   <img src={previaCard.data.imagem} alt="Prévia do card" className="rounded-lg w-[200px] border border-border" />
                   <div className="flex-1 min-w-[200px] space-y-1">
                     <p className="text-[11px] text-muted-foreground m-0">Legenda da imagem</p>
-                    <textarea value={legenda} onChange={(e) => setLegenda(e.target.value)} rows={5} maxLength={1000}
+                    <textarea value={legenda} onChange={(e) => setLegenda(e.target.value)} rows={8} maxLength={3500}
                       className="w-full text-sm rounded-lg px-3 py-2 bg-muted/40 border border-border text-foreground focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed" />
-                    <p className="text-[11px] text-muted-foreground m-0">A imagem vai em tamanho cheio (1080×1920). Foto e especialidade se ajustam nas configurações do cliente.</p>
+                    <p className="text-[11px] text-muted-foreground m-0">Mesmo texto da mensagem com link. Vai como legenda da imagem; se passar do limite do WhatsApp, vai logo abaixo dela. O link do relatório segue em seguida.</p>
                   </div>
                 </div>
               )}
@@ -150,7 +150,7 @@ export function EnviarWhatsApp({ open, onClose, managerToken, clientId, clientNa
           ) : (
             <Button
               disabled={!previaCard.data || !previaCard.data.grupoConfigurado || enviarCard.isPending}
-              onClick={() => enviarCard.mutate({ managerToken, clientId, from, to, legenda })}
+              onClick={() => enviarCard.mutate({ managerToken, clientId, from, to, legenda, origin })}
               style={{ background: "#25D366", color: "#062b16" }}>
               {enviarCard.isPending ? "Enviando..." : "🖼️ Enviar card"}
             </Button>

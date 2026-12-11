@@ -143,7 +143,7 @@ export function CardParaTodos({ managerToken }: { managerToken: string }) {
             <button onClick={() => setConfirmando(true)} className="text-xs font-semibold px-3 py-1.5 rounded-md" style={{ background: C.marca, color: "#fff" }}>Enviar para todos</button>
           ) : (
             <>
-              <button disabled={enviar.isPending} onClick={() => enviar.mutate({ managerToken, from: opcoes[escolha].from, to: opcoes[escolha].to })}
+              <button disabled={enviar.isPending} onClick={() => enviar.mutate({ managerToken, from: opcoes[escolha].from, to: opcoes[escolha].to, origin: window.location.origin })}
                 className="text-xs font-semibold px-3 py-1.5 rounded-md disabled:opacity-50" style={{ background: "#25D366", color: "#062b16" }}>
                 {enviar.isPending ? "Enviando, um por vez…" : `Confirmar: mandar ${opcoes[escolha].rotulo} em todos os grupos`}
               </button>
