@@ -9,7 +9,6 @@
  * período vai na URL para o relatório já abrir no mês que foi analisado.
  */
 
-export const ASSINATURA = "Scarlett Fronza · Digital Escarlate";
 
 export const VARIAVEIS_ZAPI = ["ZAPI_INSTANCE_ID", "ZAPI_TOKEN", "ZAPI_CLIENT_TOKEN"] as const;
 
@@ -107,9 +106,6 @@ export function corpoPadrao(d: Pick<DadosMensagem, "from" | "to"> & { metricas?:
     "Nele estão os dados de tráfego, o perfil do Instagram e os resultados comerciais do período.",
     "",
     ...PERGUNTAS,
-    "",
-    "Qualquer dúvida, é só me chamar por aqui.",
-    ASSINATURA,
   ].join("\n");
 }
 

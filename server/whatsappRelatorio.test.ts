@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   zapVarsFaltando, formatarPeriodo, linkRelatorio, corpoPadrao,
-  montarMensagemRelatorio, lerPeriodoDaUrl, ASSINATURA, PERGUNTAS, linhasMetricas,
+  montarMensagemRelatorio, lerPeriodoDaUrl, PERGUNTAS, linhasMetricas,
 } from "@shared/whatsappRelatorio";
 
 describe("zapVarsFaltando", () => {
@@ -37,13 +37,14 @@ describe("linkRelatorio", () => {
 
 describe("mensagem", () => {
   const d = { clienteNome: "  DR MARIO BONGIOLO ", from: "2026-08-01", to: "2026-08-31" };
-  it("corpo padrão cita o período, as perguntas e a assinatura — sem o nome do cliente", () => {
+  it("corpo padrão cita o período e termina nas perguntas — sem nome do cliente nem assinatura", () => {
     const c = corpoPadrao(d);
     expect(c).not.toContain("MARIO");
     expect(c).toContain("01/08 a 31/08/2026");
     for (const p of PERGUNTAS) expect(c).toContain(p);
-    expect(c.indexOf("Perguntinhas")).toBeLessThan(c.indexOf(ASSINATURA));
-    expect(c.endsWith(ASSINATURA)).toBe(true);
+    expect(c.endsWith(PERGUNTAS[PERGUNTAS.length - 1])).toBe(true);
+    expect(c).not.toContain("Qualquer dúvida");
+    expect(c).not.toContain("Scarlett Fronza");
   });
   it("mensagem completa termina com o link", () => {
     const m = montarMensagemRelatorio(d, "https://x.com/r/t");
