@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { writeFileSync } from "node:fs";
-import { rotuloPeriodo, serieDeTendencia, renderizarCard, iniciais } from "./cardResultados";
+import { rotuloPeriodo, serieDeTendencia, renderizarCard, iniciais, nomeBonito, enquadrarFoto } from "./cardResultados";
 import { colunasAdicionadas } from "./schemaFaltante";
 
 describe("rotuloPeriodo", () => {
@@ -9,6 +9,26 @@ describe("rotuloPeriodo", () => {
   });
   it("período quebrado sai com as datas", () => {
     expect(rotuloPeriodo("2026-10-15", "2026-11-14")).toBe("15/10 a 14/11/2026");
+  });
+});
+
+describe("enquadrarFoto", () => {
+  it("foto quadrada: cobre a largura e mantém o topo (cabeça)", () => {
+    expect(enquadrarFoto(1000, 1000)).toEqual({ width: 1080, height: 1080, left: 0, top: 0 });
+  });
+  it("foto deitada: cobre a altura e centra na horizontal", () => {
+    expect(enquadrarFoto(1600, 900)).toEqual({ width: 1600, height: 900, left: -260, top: 0 });
+  });
+  it("foto em pé: cobre a largura, sobra embaixo", () => {
+    expect(enquadrarFoto(1080, 1350)).toEqual({ width: 1080, height: 1350, left: 0, top: 0 });
+  });
+});
+
+describe("nomeBonito", () => {
+  it("tira a caixa alta e arruma Dr./Dra.", () => {
+    expect(nomeBonito("DR MARIO BONGIOLO ")).toBe("Dr. Mario Bongiolo");
+    expect(nomeBonito("dra. anna karoline moura tomazini")).toBe("Dra. Anna Karoline Moura Tomazini");
+    expect(nomeBonito("SKIN HAIR - DR JOSE NETO")).toBe("Skin Hair - Dr. Jose Neto");
   });
 });
 
@@ -40,8 +60,9 @@ describe("colunasAdicionadas", () => {
 
 describe("renderizarCard", () => {
   it("gera um PNG com as fontes do projeto", async () => {
+    const fotoClara = "data:image/svg+xml;base64," + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><rect width="1080" height="1350" fill="#dfe6f0"/><circle cx="640" cy="420" r="200" fill="#c9a98a"/><rect x="340" y="620" width="600" height="730" rx="120" fill="#1d3a7a"/></svg>`).toString("base64");
     const png = await renderizarCard({
-      foto: null, handle: "clinicaexemplo", nome: "Dra. Exemplo Silva", especialidade: "Dermatologista", periodo: "Novembro 2026",
+      foto: fotoClara, handle: "clinicaexemplo", nome: "Dra. Exemplo Silva", especialidade: "Dermatologista", periodo: "Novembro 2026",
       receita: 43050, roas: 14.75, investimento: 2919.01, cpl: 11.87, leads: 246, consultas: 31, vendas: 9, ticket: 1388.71,
       serie: [120, 140, 135, 180, 170, 210, 240, 300],
     }, 540);

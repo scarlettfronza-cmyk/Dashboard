@@ -10,6 +10,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
+import imageSize from "image-size";
 import { getDb, getClientById, getIntegration } from "./db";
 import { integrations } from "../drizzle/schema";
 import { and, eq } from "drizzle-orm";
@@ -95,20 +96,59 @@ function semFoto(): string {
   return "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64");
 }
 
+/** "DR MARIO BONGIOLO" → "Dr. Mario Bongiolo"; preposições ficam minúsculas. */
+export function nomeBonito(nome: string): string {
+  const minusculas = new Set(["de", "da", "do", "das", "dos", "e"]);
+  return nome.trim().split(/\s+/).map((p, i) => {
+    const baixa = p.toLowerCase().replace(/\.$/, "");
+    if (baixa === "dr") return "Dr.";
+    if (baixa === "dra") return "Dra.";
+    if (i > 0 && minusculas.has(baixa)) return baixa;
+    return baixa.charAt(0).toUpperCase() + baixa.slice(1);
+  }).join(" ");
+}
+
 export function iniciais(nome: string): string {
   return nome.replace(/^(dra?\.?|doutora?)\s+/i, "").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("");
 }
 
+/**
+ * Enquadra a foto na área do topo (W×AREA) cobrindo tudo, alinhada pelo
+ * topo e centrada na horizontal. O satori não respeita object-position,
+ * então a conta é feita aqui a partir do tamanho real da imagem.
+ */
+export function enquadrarFoto(largura: number, altura: number, W = 1080, AREA = 900): { width: number; height: number; left: number; top: number } {
+  if (!largura || !altura) return { width: W, height: AREA, left: 0, top: 0 };
+  const escala = Math.max(W / largura, AREA / altura);
+  const width = Math.round(largura * escala), height = Math.round(altura * escala);
+  return { width, height, left: Math.round((W - width) / 2), top: 0 };
+}
+
+function tamanhoDaFoto(dataUrl: string): { largura: number; altura: number } | null {
+  try {
+    const b64 = dataUrl.replace(/^data:[^;]+;base64,/, "");
+    const dim = imageSize(Buffer.from(b64, "base64"));
+    return dim.width && dim.height ? { largura: dim.width, altura: dim.height } : null;
+  } catch { return null; }
+}
+
 export async function renderizarCard(d: DadosCard, larguraSaida = 1080): Promise<Buffer> {
   const W = 1080, H = 1920;
+  const dim = d.foto ? tamanhoDaFoto(d.foto) : null;
+  const quadro = enquadrarFoto(dim?.largura ?? 0, dim?.altura ?? 0, W, 900);
   const tree = h("div", { style: { width: W, height: H, flexDirection: "column", background: "linear-gradient(180deg,#071126 0%,#071126 47%,#0a1a3e 62%,#050b1c 100%)", color: TXT, position: "relative" } },
-    h("img", { src: d.foto ?? semFoto(), width: W, height: 900, style: { position: "absolute", top: 0, left: 0, width: W, height: 900, objectFit: "cover", objectPosition: "top" } }),
+    // Recorte da área da foto: o que passar de 900px de altura fica escondido.
+    h("div", { style: { position: "absolute", top: 0, left: 0, width: W, height: 900, overflow: "hidden" } },
+      h("img", { src: d.foto ?? semFoto(), width: quadro.width, height: quadro.height, style: { position: "absolute", top: quadro.top, left: quadro.left, width: quadro.width, height: quadro.height } })),
     d.foto ? null : h("div", { style: { position: "absolute", top: 230, left: 350, width: 380, height: 380, borderRadius: 190, border: "3px solid rgba(127,176,255,0.5)", background: "rgba(79,141,247,0.18)", alignItems: "center", justifyContent: "center", fontFamily: "Playfair", fontWeight: 700, fontSize: 150, color: TXT } }, iniciais(d.nome)),
     h("div", { style: { position: "absolute", top: 500, left: 0, width: W, height: 400, background: "linear-gradient(180deg, rgba(7,17,38,0) 0%, rgba(7,17,38,0.92) 70%, #071126 100%)" } }),
-    h("div", { style: { position: "absolute", top: 100, right: 70, flexDirection: "column", alignItems: "flex-end" } },
+    // Escurece o canto do nome: a foto pode ser clara justamente ali.
+    h("div", { style: { position: "absolute", top: 0, left: 0, width: W, height: 420, background: "linear-gradient(180deg, rgba(7,17,38,0.70) 0%, rgba(7,17,38,0.35) 55%, rgba(7,17,38,0) 100%)" } }),
+    h("div", { style: { position: "absolute", top: 0, right: 0, width: 620, height: 420, background: "linear-gradient(90deg, rgba(7,17,38,0) 0%, rgba(7,17,38,0.55) 45%, rgba(7,17,38,0.75) 100%)" } }),
+    h("div", { style: { position: "absolute", top: 100, right: 70, flexDirection: "column", alignItems: "flex-end", textShadow: "0 2px 18px rgba(0,0,0,0.85)" } },
       d.handle ? h("div", { style: { fontFamily: "Montserrat", fontWeight: 600, fontSize: 22, color: TXT, letterSpacing: 1 } }, `@${d.handle}`) : null,
       h("div", { style: { flexDirection: "column", alignItems: "flex-start", borderLeft: `3px solid ${AZUL}`, paddingLeft: 22, marginTop: 24 } },
-        h("div", { style: { fontFamily: "Playfair", fontWeight: 700, fontSize: 44, lineHeight: 1.05, color: TXT, maxWidth: 440 } }, d.nome),
+        h("div", { style: { fontFamily: "Playfair", fontWeight: 700, fontSize: 44, lineHeight: 1.05, color: TXT, maxWidth: 440 } }, nomeBonito(d.nome)),
         d.especialidade ? h("div", { style: { fontFamily: "Montserrat", fontWeight: 500, fontSize: 18, color: MUTED, letterSpacing: 3, marginTop: 10 } }, d.especialidade.toUpperCase()) : null)),
     h("div", { style: { position: "absolute", top: 905, left: 0, width: W, flexDirection: "column", alignItems: "center" } },
       h("div", { style: { alignItems: "center", gap: 18 } },
