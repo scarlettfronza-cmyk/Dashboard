@@ -142,9 +142,9 @@ export async function renderizarCard(d: DadosCard, larguraSaida = 1080): Promise
       h("img", { src: d.foto ?? semFoto(), width: quadro.width, height: quadro.height, style: { position: "absolute", top: quadro.top, left: quadro.left, width: quadro.width, height: quadro.height } })),
     d.foto ? null : h("div", { style: { position: "absolute", top: 230, left: 350, width: 380, height: 380, borderRadius: 190, border: "3px solid rgba(127,176,255,0.5)", background: "rgba(79,141,247,0.18)", alignItems: "center", justifyContent: "center", fontFamily: "Playfair", fontWeight: 700, fontSize: 150, color: TXT } }, iniciais(d.nome)),
     h("div", { style: { position: "absolute", top: 500, left: 0, width: W, height: 400, background: "linear-gradient(180deg, rgba(7,17,38,0) 0%, rgba(7,17,38,0.92) 70%, #071126 100%)" } }),
-    // Escurece o canto do nome: a foto pode ser clara justamente ali.
-    h("div", { style: { position: "absolute", top: 0, left: 0, width: W, height: 420, background: "linear-gradient(180deg, rgba(7,17,38,0.70) 0%, rgba(7,17,38,0.35) 55%, rgba(7,17,38,0) 100%)" } }),
-    h("div", { style: { position: "absolute", top: 0, right: 0, width: 620, height: 420, background: "linear-gradient(90deg, rgba(7,17,38,0) 0%, rgba(7,17,38,0.55) 45%, rgba(7,17,38,0.75) 100%)" } }),
+    // Escurece o canto do nome sem borda visível: um sombreado radial que
+    // some antes de chegar ao meio da foto.
+    h("div", { style: { position: "absolute", top: 0, left: 0, width: W, height: 900, background: "radial-gradient(circle at 82% 12%, rgba(7,17,38,0.88) 0%, rgba(7,17,38,0.55) 22%, rgba(7,17,38,0) 48%)" } }),
     h("div", { style: { position: "absolute", top: 100, right: 70, flexDirection: "column", alignItems: "flex-end", textShadow: "0 2px 18px rgba(0,0,0,0.85)" } },
       d.handle ? h("div", { style: { fontFamily: "Montserrat", fontWeight: 600, fontSize: 22, color: TXT, letterSpacing: 1 } }, `@${d.handle}`) : null,
       h("div", { style: { flexDirection: "column", alignItems: "flex-start", borderLeft: `3px solid ${AZUL}`, paddingLeft: 22, marginTop: 24 } },
